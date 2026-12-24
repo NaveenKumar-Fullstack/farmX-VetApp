@@ -1,22 +1,23 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 
-import { Head, Lost, Paper, Tabs } from '@/app/Shell';
+import { Head, Lost, Paper, Tabs } from '@/app/parts';
 import { VET } from '@/vetcore/cases/sample';
 import { dayDate, long } from '@/vetcore/dates';
 import * as V from '@/vetcore/vaccine/store';
-import { Card, Col, Grid, KV, Pill, SampleTag, Table } from '@/vetkit';
+import { Card, Col, Grid, KV, Pill, Table } from '@/vetkit';
 import { FlockCard, Gallery, Inbox, KycCard, PlaceCard, refText, SummaryCard, VetCard } from '@/vetviews/vaccine/flock';
 import { Actions, Review, Timeline } from '@/vetviews/vaccine/schedule';
 
 export function VaccinePage() {
   const go = useNavigate();
-  const [tab, setTab] = useState('inbox');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'gallery' ? 'gallery' : 'inbox';
   const open = (id: string) => go(`/vaccination/${id}`);
   return (
     <>
-      <Head title="Vaccination" sub="Requests that need a schedule, and what is due" right={<SampleTag />} />
-      <Tabs v={tab} opts={[['inbox', 'Inbox'], ['gallery', 'Saved schedules']]} onChange={setTab} />
+      <Head title="Vaccination" sub="Requests that need a schedule, and what is due" />
+      <Tabs v={tab} opts={[['inbox', 'Inbox'], ['gallery', 'Saved schedules']]} onChange={(t) => setParams({ tab: t }, { replace: true })} />
       {tab === 'inbox' ? <Inbox onOpen={open} /> : <Gallery onOpen={open} />}
     </>
   );
@@ -49,7 +50,6 @@ function Schedule({ s }: { s: V.Schedule }) {
         right={
           <>
             <Pill t={s.approval ? 'Approved (demo)' : 'Not approved yet'} tone={s.approval ? 'ok' : 'amb'} />
-            <SampleTag />
           </>
         }
       />
@@ -57,19 +57,19 @@ function Schedule({ s }: { s: V.Schedule }) {
         v={tab}
         opts={[
           ['flock', 'Flock and farm KYC'],
-          ['schedule', `Schedule ${s.rows.length}`],
+          ['schedule', 'Schedule', s.rows.length],
           ['table', 'Table'],
           ['review', 'AI review'],
         ]}
         onChange={setTab}
       />
       <div className="split">
-        <Col gap={14}>
+        <Col gap={16}>
           {tab === 'flock' ? (
             <>
               <KycCard s={s} />
               <FlockCard s={s} />
-              <Grid cols={1} wide={2} gap={14}>
+              <Grid cols={1} wide={2} gap={16}>
                 <PlaceCard s={s} />
                 <VetCard />
               </Grid>

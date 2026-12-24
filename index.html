@@ -8,11 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <script>
-      // Saved theme before first paint.
+      // Saved look before the first paint; src/app/prefs.ts takes over from here.
       try {
-        if (localStorage.getItem('farmx-vet-theme') === 'dark') document.documentElement.classList.add('dark');
+        var d = document.documentElement, p = JSON.parse(localStorage.getItem('farmx-vet-prefs') || '{}');
+        Object.assign(d.dataset, p);
+        var m = p.mode || localStorage.getItem('farmx-vet-theme');
+        if (m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
       } catch (e) {}
     </script>
   </head>

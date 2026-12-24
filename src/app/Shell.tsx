@@ -1,12 +1,13 @@
-import { Fragment, type ReactNode, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { REQUESTS, VET } from '@/vetcore/cases/sample';
 import * as C from '@/vetcore/cases/store';
-import { dayDate, todayIso } from '@/vetcore/dates';
 import * as V from '@/vetcore/vaccine/store';
-import { Avatar, Btn, Icon, IconBtn, type IconName, Item, SampleTag, SearchIn, T, useTitle } from '@/vetkit';
+import { Avatar, Badge, Icon, IconBtn, type IconName, SampleTag, T, type Tone } from '@/vetkit';
+
+import { Find } from './Find';
+import { isDark, setPrefs, usePrefs } from './prefs';
 
 const NEXT: [IconName, string][] = [
   ['Inbox', 'Requests'],
@@ -18,48 +19,97 @@ const NEXT: [IconName, string][] = [
   ['IndianRupee', 'Fees and hours'],
 ];
 
-/** Farms, reports and schedules, found from any page. */
-function Find() {
-  const go = useNavigate();
-  const [q, setQ] = useState('');
-  C.caseStore.use();
-  V.vaxStore.use();
-  const hit = (...t: string[]) => t.join(' ').toLowerCase().includes(q.trim().toLowerCase());
-  const rows: [IconName, string, string, string][] = q.trim()
-    ? [
-        ...REQUESTS.filter((r) => hit(r.farm, r.shed, r.owner)).map((r): [IconName, string, string, string] => ['Inbox', `${r.farm} · ${r.shed}`, 'Farm visit request', `/cases/request/${r.id}`]),
-        ...C.caseStore.s.cases.filter((c) => hit(c.id, C.requestOf(c.req).farm)).map((c): [IconName, string, string, string] => ['ClipboardList', c.id, `Case report · ${C.requestOf(c.req).farm}`, `/cases/${c.id}`]),
-        ...V.vaxStore.s.list.filter((s) => hit(s.kyc.farm, s.flock.shed, s.link?.id ?? '')).map((s): [IconName, string, string, string] => ['Syringe', `${s.kyc.farm} · ${s.flock.shed}`, `Vaccination schedule · ${s.flock.breed}`, `/vaccination/${s.id}`]),
-      ].slice(0, 8)
-    : [];
+/** The FarmX app icon, as on the other panels. */
+const Logo = () => {
+  const id = useId();
   return (
-    <div className="grow" style={{ position: 'relative' }} onKeyDown={(e) => e.key === 'Escape' && setQ('')}>
-      <SearchIn v={q} onChange={setQ} ph="Search farms, reports and schedules" />
-      {q.trim() ? (
-        <div className="results">
-          {rows.map(([icon, t, sub, to]) => (
-            <Item
-              key={to}
-              flat
-              icon={icon}
-              title={t}
-              sub={sub}
-              onPress={() => {
-                setQ('');
-                go(to);
-              }}
-            />
-          ))}
-          {rows.length ? null : <T k="s">Nothing found.</T>}
+    <svg viewBox="0 0 120 120" aria-hidden>
+      <defs>
+        <radialGradient id={id} cx="0.5" cy="0.22" r="0.9">
+          <stop offset="0" stopColor="#ff9a48" />
+          <stop offset="0.55" stopColor="#f86a2a" />
+          <stop offset="1" stopColor="#e9461a" />
+        </radialGradient>
+      </defs>
+      <rect width="120" height="120" rx="28" fill={`url(#${id})`} />
+      <text x="60" y="72" textAnchor="middle" fontFamily="Inter, 'Segoe UI', Arial, sans-serif" fontSize="33" fontWeight="800" letterSpacing="-0.5" fill="#fff">
+        FarmX
+      </text>
+    </svg>
+  );
+};
+
+/** A button with a box under it. It closes on a choice, a click outside, or Escape. */
+function Menu({ button, slim, children }: { button: (open: boolean, flip: () => void) => ReactNode; slim?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      box.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className={slim ? 'menu' : 'menu stretch'} ref={box}>
+      {button(open, () => setOpen(!open))}
+      {open ? (
+        <div className={slim ? 'menu-box slim' : 'menu-box'} onClick={(e) => (e.target as Element).closest('a') && setOpen(false)}>
+          {children}
         </div>
       ) : null}
     </div>
   );
 }
 
+/** What needs the vet now, worked out from the visits, schedules and reports. */
+function Alerts() {
+  const rows: [IconName, Tone, string, string, string][] = [
+    ...REQUESTS.filter((r) => r.urgent).map((r): [IconName, Tone, string, string, string] => ['AlertTriangle', 'red', `Urgent visit: ${r.farm}`, `${r.shed} · ${r.flag} · ${r.visit}`, `/cases/request/${r.id}`]),
+    ...V.dueSoon().filter((x) => x.n <= 0).map(({ s, r, n }): [IconName, Tone, string, string, string] => ['Syringe', n < 0 ? 'red' : 'amb', V.vaxName(r), `${s.kyc.farm} · ${V.stateOf(s, r).t}`, `/vaccination/${s.id}`]),
+    ...C.caseStore.s.cases.filter((c) => !c.signed && !C.blockers(c).length).map((c): [IconName, Tone, string, string, string] => ['PenLine', 'blu', 'Report ready to sign', `${C.requestOf(c.req).farm} · ${c.id}`, `/cases/${c.id}/H`]),
+  ];
+  return (
+    <Menu
+      button={(open, flip) => (
+        <button type="button" className={open ? 'icon-btn on' : 'icon-btn'} aria-label={`Alerts, ${rows.length}`} aria-expanded={open} title="Alerts" onClick={flip}>
+          <Icon n="Bell" />
+          {rows.length ? <span className="dot">{rows.length}</span> : null}
+        </button>
+      )}
+    >
+      <div className="menu-head">
+        <T k="h3">Needs your attention</T>
+      </div>
+      {rows.slice(0, 6).map(([icon, tone, t, sub, to]) => (
+        <Link key={t + sub} to={to} className="menu-row">
+          <Badge n={icon} tone={tone} />
+          <span className="grow">
+            <T k="b">{t}</T>
+            <T k="xs">{sub}</T>
+          </span>
+        </Link>
+      ))}
+      {rows.length ? null : <div className="empty"><T k="s">You are all caught up.</T></div>}
+    </Menu>
+  );
+}
+
 export function Shell() {
   const [menu, setMenu] = useState(false);
-  const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
+  const [find, setFind] = useState(false);
+  const [soon, setSoon] = useState(false);
+  const prefs = usePrefs();
+  const dark = isDark(prefs);
+  const small = prefs.rail === 'small';
   const { pathname } = useLocation();
   C.caseStore.use();
   V.vaxStore.use();
@@ -67,112 +117,106 @@ export function Shell() {
     setMenu(false);
     window.scrollTo(0, 0);
   }, [pathname]);
-  const flip = () => {
-    document.documentElement.classList.toggle('dark', !dark);
-    localStorage.setItem('farmx-vet-theme', dark ? 'light' : 'dark');
-    setDark(!dark);
-  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setFind((x) => !x);
+      } else if (e.key === 'Escape') setMenu(false);
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, []);
   const link = (to: string, icon: IconName, t: string, count = 0) => (
-    <NavLink to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')}>
-      <Icon n={icon} />
-      {t}
+    <NavLink to={to} end={to === '/'} title={small ? t : undefined} className={({ isActive }) => (isActive ? 'nav-link on' : 'nav-link')}>
+      <Icon n={icon} size={19} />
+      <span className="word">{t}</span>
       {count ? <span className="count">{count}</span> : null}
     </NavLink>
   );
-  const late = V.dueSoon().filter((x) => x.n <= 0).length;
   return (
     <div className="app">
       <nav className={menu ? 'nav open' : 'nav'} aria-label="Main">
-        <Link to="/" className="brand" style={{ padding: '6px 8px 16px' }}>
-          <span>fx</span>FarmX Vet
-        </Link>
-        {link('/', 'LayoutDashboard', 'Dashboard')}
-        {link('/cases', 'ClipboardList', 'Case reports', REQUESTS.length)}
-        {link('/vaccination', 'Syringe', 'Vaccination', late)}
-        {link('/feed', 'FlaskConical', 'Feed lab')}
-        <div className="nav-title">Coming next</div>
-        {NEXT.map(([icon, t]) => (
-          <span key={t} className="off">
-            <Icon n={icon} />
-            {t}
+        <Link to="/" className="brand" aria-label="FarmX Vet, dashboard">
+          <Logo />
+          <span className="word">
+            <b>FarmX</b>
+            <small>Vet panel</small>
           </span>
-        ))}
-        <div className="nav-card">
-          <SampleTag />
-          <T k="s">This panel shows the design on sample data. Nothing is sent to a farmer or a lab.</T>
+        </Link>
+        <div className="nav-scroll">
+          {link('/', 'LayoutDashboard', 'Dashboard')}
+          <div className="nav-title">Clinical work</div>
+          {link('/cases', 'ClipboardList', 'Case reports', REQUESTS.length)}
+          {link('/vaccination', 'Syringe', 'Vaccination', V.dueSoon().filter((x) => x.n <= 0).length)}
+          <div className="nav-title">Nutrition</div>
+          {link('/feed', 'FlaskConical', 'Feed lab')}
+          <button type="button" className="nav-title" aria-expanded={soon} onClick={() => setSoon(!soon)}>
+            Coming next
+            <Icon n="ChevronDown" size={15} />
+          </button>
+          {soon
+            ? NEXT.map(([icon, t]) => (
+                <span key={t} className="nav-link off soon">
+                  <Icon n={icon} size={19} />
+                  {t}
+                </span>
+              ))
+            : null}
         </div>
-        <div className="row" style={{ gap: 10, padding: '4px 8px' }}>
-          <Avatar t="P Rama" />
-          <div>
-            <T k="b">{VET.name}</T>
-            <T k="xs">Sample profile</T>
-          </div>
-        </div>
+        <div className="nav-foot">{link('/settings', 'Settings', 'Settings')}</div>
       </nav>
-      <main className="main" onClick={() => menu && setMenu(false)}>
-        <div className="top">
+      {menu ? <button type="button" className="shade" aria-label="Close menu" onClick={() => setMenu(false)} /> : null}
+      <div className="body">
+        <header className="topbar">
           <div className="menu-btn">
-            <IconBtn n="Menu" label="Menu" onPress={() => setTimeout(() => setMenu(true))} />
+            <IconBtn n="Menu" label="Menu" onPress={() => setMenu(true)} />
           </div>
-          <Find />
-          <IconBtn n={dark ? 'Sun' : 'Moon'} label={dark ? 'Light theme' : 'Dark theme'} onPress={flip} />
-          <div className="pillbox">
-            <Icon n="CalendarDays" size={16} />
-            {dayDate(todayIso())}
+          <div className="rail-btn">
+            <IconBtn n="PanelLeft" label={small ? 'Open the sidebar' : 'Make the sidebar smaller'} onPress={() => setPrefs({ rail: small ? 'open' : 'small' })} />
           </div>
-        </div>
-        <Outlet />
-      </main>
-    </div>
-  );
-}
-
-export function Head({ crumbs, title, sub, right }: { crumbs?: [string, string?][]; title: string; sub?: string; right?: ReactNode }) {
-  useTitle(title);
-  return (
-    <>
-      {crumbs ? (
-        <div className="crumbs">
-          {crumbs.map(([t, to], i) => (
-            <Fragment key={t}>
-              {i ? <Icon n="ChevronRight" size={13} /> : null}
-              {to ? <Link to={to}>{t}</Link> : <span>{t}</span>}
-            </Fragment>
-          ))}
-        </div>
-      ) : null}
-      <header className="head">
-        <div className="col" style={{ gap: 3 }}>
-          <T k="h1">{title}</T>
-          {sub ? <T k="s">{sub}</T> : null}
-        </div>
-        <div className="row wrap" style={{ gap: 8 }}>{right}</div>
-      </header>
-    </>
-  );
-}
-export function Tabs({ v, opts, onChange }: { v: string; opts: readonly (readonly [string, string])[]; onChange: (v: string) => void }) {
-  return (
-    <div className="tabs" role="tablist">
-      {opts.map(([k, t]) => (
-        <button key={k} type="button" role="tab" aria-selected={k === v} className={k === v ? 'on' : ''} onClick={() => onChange(k)}>
-          {t}
-        </button>
-      ))}
-    </div>
-  );
-}
-/** What goes on paper when the vet prints or saves a PDF. It is hidden on screen. */
-export const Paper = ({ children }: { children: ReactNode }) => createPortal(<div className="print-only">{children}</div>, document.body);
-export const Lost = ({ t, to }: { t: string; to: string }) => {
-  const go = useNavigate();
-  return (
-    <div className="card">
-      <T k="h2">{t}</T>
-      <T k="s">It may have been deleted, or was made on another device.</T>
-      <div style={{ marginTop: 12 }}>
-        <Btn t="Back to the list" onPress={() => go(to)} />
+          <button type="button" className="find-btn" onClick={() => setFind(true)}>
+            <Icon n="Search" size={16} />
+            <span className="grow cut">Search farms, reports, schedules</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <Link to="/settings/data" className="sample" title="This panel shows the design on sample data. Nothing is sent to a farmer or a lab.">
+            <SampleTag />
+          </Link>
+          <IconBtn n={dark ? 'Sun' : 'Moon'} label={dark ? 'Light theme' : 'Dark theme'} onPress={() => setPrefs({ mode: dark ? 'light' : 'dark' })} />
+          <Alerts />
+          <Menu
+            slim
+            button={(open, flip) => (
+              <button type="button" className="me" aria-expanded={open} aria-label="Your account" onClick={flip}>
+                <Avatar t="P Rama" />
+                <span className="word">
+                  <T k="b">{VET.name}</T>
+                  <T k="xs">{VET.degree}</T>
+                </span>
+              </button>
+            )}
+          >
+            {(
+              [
+                ['UserRound', 'Profile', 'profile'],
+                ['Palette', 'Appearance', 'appearance'],
+                ['Database', 'Data on this device', 'data'],
+                ['Keyboard', 'Keyboard shortcuts', 'keys'],
+              ] as [IconName, string, string][]
+            ).map(([icon, t, to]) => (
+              <Link key={to} to={`/settings/${to}`} className="menu-row">
+                <Icon n={icon} />
+                {t}
+              </Link>
+            ))}
+          </Menu>
+        </header>
+        <main className="main">
+          <Outlet />
+        </main>
       </div>
+      <Find open={find} onOpen={setFind} />
     </div>
   );
-};
+}
