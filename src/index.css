@@ -121,6 +121,7 @@ textarea.input { resize: vertical; line-height: 1.55; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 6px; border: 0; border-radius: var(--rs); background: none; text-align: left; min-width: 0; }
 .check:hover { background: var(--field); }
 .check .t { display: block; }
+<<<<<<< HEAD
 .frame { display: block; flex: none; aspect-ratio: 4 / 3; border-radius: calc(var(--r) - 4px); overflow: hidden; }
 .pic { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 7px 7px 10px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); transition: border-color 0.15s; }
 .pic:hover { border-color: var(--mut); }
@@ -128,6 +129,15 @@ textarea.input { resize: vertical; line-height: 1.55; }
 .pic .t { color: var(--ink2); }
 .tick { width: 19px; height: 19px; flex: none; display: grid; place-items: center; border-radius: 5px; border: 1.5px solid var(--mut); color: #fff; }
 .tick.on { background: var(--pri); border-color: var(--pri); }
+=======
+.frame { display: block; flex: none; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; }
+.pic { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 7px 7px 10px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.pic:hover { background: var(--field); }
+.pic.on { border-color: var(--dk); box-shadow: inset 0 0 0 1px var(--dk); }
+.pic .t { color: var(--ink2); }
+.tick { width: 19px; height: 19px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 1.5px solid var(--mut); color: var(--onDk); }
+.tick.on { background: var(--dk); border-color: var(--dk); }
+>>>>>>> b34f9d9995aa099c7e56ed1113decb6b3cfb40e2
 .tick.radio { border-radius: 50%; }
 .tick.radio.on { background: none; border-width: 6px; }
 .toggle { width: 42px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 12px; background: var(--mut); position: relative; }
