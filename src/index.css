@@ -94,6 +94,11 @@ textarea.input { resize: vertical; line-height: 1.55; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 6px; border: 0; border-radius: 8px; background: none; text-align: left; min-width: 0; }
 .check:hover { background: var(--field); }
 .check .t { display: block; }
+.frame { display: block; flex: none; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; }
+.pic { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 7px 7px 10px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.pic:hover { background: var(--field); }
+.pic.on { border-color: var(--dk); box-shadow: inset 0 0 0 1px var(--dk); }
+.pic .t { color: var(--ink2); }
 .tick { width: 19px; height: 19px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 1.5px solid var(--mut); color: var(--onDk); }
 .tick.on { background: var(--dk); border-color: var(--dk); }
 .tick.radio { border-radius: 50%; }
@@ -194,6 +199,7 @@ tr.bold td { font-weight: 500; }
   body { background: #fff; color: #111; }
   body > :not(.print-only) { display: none !important; }
   .print-only { display: block; font-size: 12px; }
+  .print-pics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; break-inside: avoid; }
   .print-only h1 { font-size: 20px; margin: 0 0 4px; }
   .print-only td, .print-only th { border: 1px solid #bbb; color: #111; }
   .print-only pre { white-space: pre-wrap; font: inherit; }
