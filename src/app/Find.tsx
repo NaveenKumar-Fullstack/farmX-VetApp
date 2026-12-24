@@ -16,7 +16,7 @@ const PAGES: Hit[] = [
   ['Pages', 'FolderOpen', 'Saved schedules', 'Every vaccination schedule', '/vaccination?tab=gallery'],
   ['Pages', 'FlaskConical', 'Feed lab', 'Least-cost feed formulas', '/feed'],
   ['Settings', 'Palette', 'Appearance', 'Theme, colour, font and spacing', '/settings/appearance'],
-  ['Settings', 'UserRound', 'Profile', 'Name and registration on reports', '/settings/profile'],
+  ['Settings', 'UserRound', 'Profile', 'Your details, clinic and fees', '/profile'],
   ['Settings', 'Database', 'Data on this device', 'Download or clear saved work', '/settings/data'],
 ];
 

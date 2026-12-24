@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 
-<<<<<<< HEAD
 import { Data, FarmCell, Head, Lost, Paper, Steps, Tabs, Two } from '@/app/parts';
 import { picture } from '@/vetcore/cases/pictures';
 import { docsFor, PAST, REQUESTS, type VisitRequest } from '@/vetcore/cases/sample';
@@ -9,14 +8,6 @@ import * as C from '@/vetcore/cases/store';
 import { Bar, Btn, Card, Chip, Chips, Empty, Grid, Hint, Item, Note, Panel, Pill, Row, SearchIn, T } from '@/vetkit';
 import { shareText } from '@/vetkit/platform';
 import { DxLibrary, DxRank, LabBlock, Opinion, Report, SampleCounts, SamplePick, SendBlock, Sent, Sign, Suggested, TestPick } from '@/vetviews/cases/finish';
-=======
-import { Head, Lost, Paper } from '@/app/Shell';
-import { picture } from '@/vetcore/cases/pictures';
-import { docsFor, REQUESTS } from '@/vetcore/cases/sample';
-import * as C from '@/vetcore/cases/store';
-import { Btn, Card, Chips, Col, Empty, Grid, Hint, Item, Note, Panel, Pill, SampleTag, Stat, T } from '@/vetkit';
-import { CaseLists, DxLibrary, DxRank, LabBlock, Opinion, Report, SampleCounts, SamplePick, SendBlock, Sent, Sign, Suggested, TestPick } from '@/vetviews/cases/finish';
->>>>>>> b34f9d9995aa099c7e56ed1113decb6b3cfb40e2
 import { Picture } from '@/vetviews/cases/picture';
 import { Birds, DocKind, DocPick, DocRead, Findings, HistPerf, HistTreat, HistVax, Indicators, KycBlock, NO_DOC, OtherDocs, type Part, Rate, Readings, Recorded, RequestView, Scores, sysOn, Systems, typeText } from '@/vetviews/cases/record';
 

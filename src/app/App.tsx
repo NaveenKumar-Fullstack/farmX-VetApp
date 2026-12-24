@@ -1,9 +1,10 @@
 import { Component, lazy, type ReactNode, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider, useNavigate } from 'react-router';
+import { Navigate, createBrowserRouter, RouterProvider, useNavigate } from 'react-router';
 import { Toaster } from 'sonner';
 
 import { CasePage, CaseRequestPage, CasesPage } from '@/pages/cases';
 import { DashboardPage } from '@/pages/dashboard';
+import { ProfilePage } from '@/pages/profile';
 import { SettingsPage } from '@/pages/settings';
 import { VaccinePage, VaccineSchedulePage } from '@/pages/vaccine';
 import { Btn, Busy, Empty } from '@/vetkit';
@@ -60,6 +61,8 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '/settings/profile', element: <Navigate to="/profile" replace /> },
       { path: '/settings/:part?', element: <SettingsPage /> },
       { path: '*', element: <NotFound /> },
     ],

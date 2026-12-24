@@ -4,9 +4,10 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { REQUESTS, VET } from '@/vetcore/cases/sample';
 import * as C from '@/vetcore/cases/store';
 import * as V from '@/vetcore/vaccine/store';
-import { Avatar, Badge, Icon, IconBtn, type IconName, SampleTag, T, type Tone } from '@/vetkit';
+import { Badge, Icon, IconBtn, type IconName, SampleTag, T, type Tone } from '@/vetkit';
 
 import { Find } from './Find';
+import { Face } from './parts';
 import { isDark, setPrefs, usePrefs } from './prefs';
 
 const NEXT: [IconName, string][] = [
@@ -189,7 +190,7 @@ export function Shell() {
             slim
             button={(open, flip) => (
               <button type="button" className="me" aria-expanded={open} aria-label="Your account" onClick={flip}>
-                <Avatar t="P Rama" />
+                <Face />
                 <span className="word">
                   <T k="b">{VET.name}</T>
                   <T k="xs">{VET.degree}</T>
@@ -197,9 +198,16 @@ export function Shell() {
               </button>
             )}
           >
+            <Link to="/profile" className="menu-me">
+              <Face />
+              <span className="grow">
+                <T k="b">{VET.name}</T>
+                <T k="xs">{VET.degree}</T>
+                <span className="menu-more">View profile</span>
+              </span>
+            </Link>
             {(
               [
-                ['UserRound', 'Profile', 'profile'],
                 ['Palette', 'Appearance', 'appearance'],
                 ['Database', 'Data on this device', 'data'],
                 ['Keyboard', 'Keyboard shortcuts', 'keys'],

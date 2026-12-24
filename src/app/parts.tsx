@@ -2,7 +2,10 @@ import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
 
+import { VET } from '@/vetcore/cases/sample';
 import { Avatar, Btn, Icon, type IconName, Row, T, type Tone, useTitle } from '@/vetkit';
+
+import { profile } from './profile';
 
 export function Head({ crumbs, title, sub, right, tab = title }: { tab?: string; crumbs?: [string, string?][]; title: string; sub?: string; right?: ReactNode }) {
   useTitle(tab);
@@ -175,5 +178,16 @@ export const Lost = ({ t, to }: { t: string; to: string }) => {
         <Btn t="Back to the list" onPress={() => go(to)} />
       </div>
     </div>
+  );
+};
+
+/** The vet's photo, or initials until there is one. */
+export const Face = ({ big }: { big?: boolean }) => {
+  const { photo } = profile.use();
+  const initials = VET.name.replace(/^Dr\.?\s+/, '').split(' ').slice(0, 2).map((w) => w[0]).join('');
+  return (
+    <span className={big ? 'avatar face big' : 'avatar face'} aria-hidden>
+      {photo ? <img src={photo} alt="" /> : initials}
+    </span>
   );
 };
