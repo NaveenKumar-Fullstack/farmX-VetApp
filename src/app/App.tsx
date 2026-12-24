@@ -4,9 +4,11 @@ import { Toaster } from 'sonner';
 
 import { CasePage, CaseRequestPage, CasesPage } from '@/pages/cases';
 import { DashboardPage } from '@/pages/dashboard';
+import { SettingsPage } from '@/pages/settings';
 import { VaccinePage, VaccineSchedulePage } from '@/pages/vaccine';
 import { Btn, Busy, Empty } from '@/vetkit';
 
+import { isDark, usePrefs } from './prefs';
 import { Shell } from './Shell';
 
 // The feed solver is the largest part, so it loads only when it is opened.
@@ -58,16 +60,18 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
+      { path: '/settings/:part?', element: <SettingsPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },
 ]);
 
 export function App() {
+  const dark = isDark(usePrefs());
   return (
     <Guard>
       <RouterProvider router={router} />
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster position="bottom-right" richColors closeButton theme={dark ? 'dark' : 'light'} />
     </Guard>
   );
 }

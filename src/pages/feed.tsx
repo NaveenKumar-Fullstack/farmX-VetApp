@@ -1,14 +1,14 @@
 import { useState } from 'react';
 
-import { Head, Paper, Tabs } from '@/app/Shell';
+import { Head, Paper, Steps, Tabs } from '@/app/parts';
 import * as E from '@/vetcore/engine/feed';
-import { feed, type FeedTab, formulaText, goTab, openCheck, optimise, sections, solved, specSource, TABS } from '@/vetcore/feed/store';
-import { Btn, Card, KV, Pill, SampleTag, T } from '@/vetkit';
+import { feed, type FeedTab, formulaText, goTab, openCheck, optimise, sections, solved, specSource } from '@/vetcore/feed/store';
+import { Btn, Card, KV, Pill, T } from '@/vetkit';
 import { FeedView } from '@/vetviews/feed';
 import { Decide } from '@/vetviews/feed/result';
 
 export function FeedPage() {
-  const { f, res, warn, tab, mixer } = feed.use();
+  const { f, res, warn, tab, mixer, my } = feed.use();
   const [busy, setBusy] = useState(false);
   const ok = solved();
   const run = () => {
@@ -31,13 +31,13 @@ export function FeedPage() {
         right={
           <>
             <Pill t={ok ? `Optimal · ${E.inr(res.cost / 1000)}/kg` : 'Not feasible'} tone={ok ? 'ok' : 'red'} />
-            <SampleTag />
             <Btn t="Check feasibility" icon="ShieldCheck" onPress={openCheck} />
             <Btn t="Optimise" kind="pri" icon="Zap" busy={busy} onPress={run} />
           </>
         }
       />
-      <Tabs v={tab} opts={TABS} onChange={(k) => goTab(k as FeedTab)} />
+      <Tabs v={tab === 'quick' || tab === 'library' ? tab : 'build'} opts={[['build', 'Build a formula'], ['quick', 'Quick formulation'], ['library', 'Diet library', my.length]]} onChange={(k) => goTab(k === 'build' ? 'setup' : (k as FeedTab))} />
+      {tab === 'quick' || tab === 'library' ? null : <Steps v={tab} steps={sections().map((s, i) => ({ id: s.id, mark: String(i + 1), name: s.name, value: s.value, done: s.tone === 'ok' }))} onChange={(k) => goTab(k as FeedTab)} />}
       <div className={alone ? undefined : 'split'}>
         <div className="col" key={tab}>
           <FeedView />
@@ -56,14 +56,6 @@ export function FeedPage() {
               ) : (
                 <Btn t="Decide what changes" kind="pri" sm onPress={openCheck} />
               )}
-            </Card>
-            <Card title="Sections" gap={2}>
-              {sections().map((s) => (
-                <button key={s.id} type="button" className={s.id === tab ? 'sec on' : 'sec'} onClick={() => goTab(s.id)}>
-                  <span className="grow">{s.name}</span>
-                  <Pill t={s.value} tone={s.tone} />
-                </button>
-              ))}
             </Card>
             {ok && warn.length ? (
               <Card dash>
