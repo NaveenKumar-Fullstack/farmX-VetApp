@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { Head, Lost, Paper } from '@/app/Shell';
+import { picture } from '@/vetcore/cases/pictures';
 import { docsFor, REQUESTS } from '@/vetcore/cases/sample';
 import * as C from '@/vetcore/cases/store';
 import { Btn, Card, Chips, Col, Empty, Grid, Hint, Item, Note, Panel, Pill, SampleTag, Stat, T } from '@/vetkit';
 import { CaseLists, DxLibrary, DxRank, LabBlock, Opinion, Report, SampleCounts, SamplePick, SendBlock, Sent, Sign, Suggested, TestPick } from '@/vetviews/cases/finish';
+import { Picture } from '@/vetviews/cases/picture';
 import { Birds, DocKind, DocPick, DocRead, Findings, HistPerf, HistTreat, HistVax, Indicators, KycBlock, NO_DOC, OtherDocs, type Part, Rate, Readings, Recorded, RequestView, Scores, sysOn, Systems, typeText } from '@/vetviews/cases/record';
 
 export function CasesPage() {
@@ -283,6 +285,16 @@ export function CasePage() {
       </div>
       <Paper>
         <pre>{C.reportText(c)}</pre>
+        {c.signs.length || c.lesions.length ? (
+          <div className="print-pics">
+            {[...c.signs, ...c.lesions].filter((f) => picture(f.n)).map((f) => (
+              <div key={f.n}>
+                <Picture n={f.n} />
+                {f.n}
+              </div>
+            ))}
+          </div>
+        ) : null}
         {c.signed && c.mark ? (
           <svg viewBox="0 0 320 150" width="220">
             <path d={c.mark} fill="none" stroke="#111" strokeWidth={2} />

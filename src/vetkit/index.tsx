@@ -240,6 +240,22 @@ export const Check: React.FC<{ t: string; sub?: string; on: boolean; onPress: ()
     </Grow>
   </button>
 );
+/** A picture in a 4 by 3 box; `w` fixes the width, else it fills the column. */
+export const Frame: React.FC<Kids & { w?: number }> = ({ w, children }) => (
+  <span className="frame" style={{ width: w ?? '100%' }}>
+    {children}
+  </span>
+);
+/** A tick box with a picture over it. */
+export const PicCheck: React.FC<Kids & { t: string; on: boolean; onPress: () => void }> = ({ t, on, onPress, children }) => (
+  <button type="button" role="checkbox" aria-checked={on} aria-label={t} className={cx('pic', on && 'on')} onClick={onPress}>
+    <Frame>{children}</Frame>
+    <Row top gap={8}>
+      <Tick on={on} />
+      <span className="t t-s">{t}</span>
+    </Row>
+  </button>
+);
 export const Toggle: React.FC<{ on: boolean; onPress: () => void; label: string }> = ({ on, onPress, label }) => (
   <button type="button" role="switch" aria-checked={on} aria-label={label} className={cx('toggle', on && 'on')} onClick={onPress} />
 );
@@ -283,11 +299,11 @@ export const Badge: React.FC<{ n: IconName; tone?: Tone }> = ({ n, tone = 'gry' 
     <Icon n={n} size={18} />
   </span>
 );
-export const Item: React.FC<Kids & { title: string; sub?: string; icon?: IconName; tone?: Tone; av?: string; right?: React.ReactNode; on?: boolean; radio?: boolean; tick?: boolean; onPress?: () => void; flat?: boolean }> = ({ title, sub, icon, tone, av, right, on, radio, tick, onPress, flat, children }) => {
+export const Item: React.FC<Kids & { title: string; sub?: string; icon?: IconName; tone?: Tone; av?: string; pic?: React.ReactNode; right?: React.ReactNode; on?: boolean; radio?: boolean; tick?: boolean; onPress?: () => void; flat?: boolean }> = ({ title, sub, icon, tone, av, pic, right, on, radio, tick, onPress, flat, children }) => {
   const inside = (
     <>
       <div className="row" style={{ gap: 12 }}>
-        {av ? <Avatar t={av} /> : icon ? <Badge n={icon} tone={tone} /> : null}
+        {pic ? <Frame w={72}>{pic}</Frame> : av ? <Avatar t={av} /> : icon ? <Badge n={icon} tone={tone} /> : null}
         <Grow>
           <T k="b">{title}</T>
           {sub ? <T k="s">{sub}</T> : null}
