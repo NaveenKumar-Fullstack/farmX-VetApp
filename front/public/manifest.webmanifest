@@ -1,0 +1,44 @@
+{
+ "name": "FarmX Vet",
+ "short_name": "FarmX Vet",
+ "description": "Poultry vet visits, prescriptions, vaccines, lab reports and feed formulation.",
+ "id": "/",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#dc3f12",
+ "theme_color": "#e2431a",
+ "lang": "en-IN",
+ "categories": [
+  "medical",
+  "business",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+/* ===== DESKTOP APP. Loaded after both tool styles. One palette (Ember), glowing capsule tabs, springy buttons, FarmX Vet wordmark ===== */
+:root {
+  --tile: radial-gradient(90% 80% at 22% 8%, rgb(var(--g2) / 0.95), transparent 62%), radial-gradient(90% 90% at 96% 104%, rgb(var(--g1)), transparent 70%), rgb(var(--q49));
+  --glo: 0 10px 22px -8px rgb(var(--q52) / 0.6), 0 2px 6px -1px rgb(var(--g1) / 0.26), inset 0 1px 0 rgb(255 255 255 / 0.5);
+  --spr: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+html, body { -webkit-user-select: none; user-select: none; }
+#main p, #main td, #main li, #main h1, #main h2, .f, input, textarea { -webkit-user-select: text; user-select: text; }
+/* wordmark; the FarmX Labs logo stays in the page for PDFs */
+#side .mesh { display: flex; align-items: center; }
+#logo { display: none !important; }
+#side .wm7 { width: 128px; height: auto; margin: 16px 18px 12px 20px; color: #fff; flex: none; }
+/* every tool tile has one look */
+.nt9 > i, .nt9 i[style], .ntl i[style], #main i[style*='background:#'], #main i[style*='background: #'], #main i[style*='background:rgb(var(--g'], #main i[style*='background:rgb(var(--q4'], #main i[style*='background:rgb(var(--n3'] { background: var(--tile) !important; color: #fff; box-shadow: var(--glo); }
+.nt9 > i { border-radius: 50%; }
+/* tabs */
+#main .seg { background: light-dark(rgb(var(--q50) / 0.09), rgb(var(--q60) / 0.13)); padding: 4px; }
+#main .seg button { transition: background-color 0.22s, color 0.22s, box-shadow 0.28s, transform 0.3s var(--spr); }
+#main .seg :is([aria-pressed='true'], [aria-selected='true']), dialog .seg :is([aria-pressed='true'], [aria-selected='true']) { background: var(--acc); color: #fff; box-shadow: 0 8px 18px -7px rgb(var(--q50) / 0.85), 0 0 14px -3px rgb(var(--g1) / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.45); }
+/* buttons */
+#main .b, dialog .b, #nav button, #nav a { transition: transform 0.34s var(--spr), background-color 0.2s, box-shadow 0.26s, filter 0.2s; }
+#main .b:active, dialog .b:active { transform: scale(0.96); transition-duration: 0.1s; }
+#main .b.p:hover, dialog .b.p:hover { filter: brightness(1.05) saturate(1.06); box-shadow: 0 14px 28px -10px rgb(var(--q50) / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.45); }
+@media (prefers-reduced-motion: reduce) { #main .b, dialog .b, #main .seg button { transition: none; } }
+/* the side menu keeps its place on short windows */
+#nav { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--q50) / 0.28); border: 3px solid transparent; background-clip: content-box; border-radius: 9px; }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--q50) / 0.5); }
+/* Optimise: the extra buttons sit in a row of their own, so score and feed goal stand side by side */
+#main .hm > .tp8 { grid-column: 1 / -1; order: -1; }
