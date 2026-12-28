@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmX Vet and Feed</title>
+<meta name="claude:search" content="FarmX Vet and Feed: one workspace for poultry vets and nutritionists. Appointments, video visits, company sales calls, case reports, vaccine schedules, prescriptions, farmer chats and a file gallery sit beside least-cost feed formulation, ingredient lots, premixes and flock records. The home screen gathers notifications from every tool and farm.">
+<!-- Two tools share this page. cssFeed and the feed script draw the home, farms and feed screens; cssVet and the clinic script draw the clinic screens. The hub script joins them. Pictures are in img/ and art/. -->
+{{css}}
+</head><body>
+<aside id="side"><div class="mesh"><img id="logo" alt="FarmX Labs" src="img/farmx-logo.png"></div><nav id="nav" aria-label="Screens"></nav><button id="hme" data-a="nv:vet:me" aria-label="My details"></button><button id="th" data-a="theme">Light or dark</button></aside>
+<main id="main"></main><dialog id="dlg" aria-labelledby="dT"><div class="dh"><h2 id="dT"></h2><button class="b" id="dX" data-a="dlgX">Done</button></div><div class="db" id="dB"></div></dialog>
+<nav id="tabs" aria-label="Main screens"></nav><dialog id="allD" aria-labelledby="allT"><div class="dh"><h2 id="allT">All tools</h2><button class="b" id="allX">Done</button></div><div class="db"><div class="sht" id="allB"></div></div></dialog>
+<input type="file" id="file" hidden><div id="toast" role="status" hidden></div><div id="tip" hidden></div><div id="prt"></div>
+{{scripts}}
+</body></html>
